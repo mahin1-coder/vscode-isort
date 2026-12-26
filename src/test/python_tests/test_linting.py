@@ -238,14 +238,15 @@ def test_severity_setting(severity_value, expected_severity):
     assert_that(actual, is_(expected))
 
 
+@pytest.mark.parametrize("args", [[], ["--color"]], ids=["plain", "color"])
 @pytest.mark.parametrize("check", [True, False])
-def test_check_setting(check):
+def test_check_setting(check, args):
     """Test to ensure the check (enabled) setting is honored."""
     contents = TEST_FILE_PATH.read_text()
 
     actual = []
     with session.LspSession() as ls_session:
-        ls_session.initialize(_get_init_params(check=check))
+        ls_session.initialize(_get_init_params(check=check, args=args))
 
         done = Event()
 

@@ -3,6 +3,7 @@
 
 import * as fs from 'fs';
 import * as proc from 'child_process';
+import { stripVTControlCharacters } from 'util';
 import {
     CancellationToken,
     Diagnostic,
@@ -208,7 +209,7 @@ export async function diagnosticRunner(serverId: string, textDocument: TextDocum
         const newEnv = await getUpdatedEnvVariables(settings);
         try {
             const { stderr } = await runScript(parts[0], args, { ignoreError: true, newEnv, cwd: settings.cwd });
-            const lines = stderr.split(/\r?\n|\r|\n/g);
+            const lines = stripVTControlCharacters(stderr).split(/\r?\n|\r|\n/g);
             for (const line of lines) {
                 if (line.startsWith('ERROR') && line.toLowerCase().includes('imports are incorrectly sorted')) {
                     const lineNo = getFirstImport(textDocument);

@@ -8,6 +8,7 @@ import copy
 import json
 import os
 import pathlib
+import re
 import sys
 import traceback
 from typing import Any, Dict, List, Optional, Sequence
@@ -274,6 +275,8 @@ def _get_severity(code_type: str, severity: Dict[str, str]) -> lsp.DiagnosticSev
 
 
 def _is_sorting_error(line: str) -> bool:
+    # isort wraps ERROR in ANSI colors with --color or color_output = true.
+    line = re.sub(r"\x1b\[[0-9;]*m", "", line)
     return (
         line.startswith("ERROR")
         and line.lower().find("imports are incorrectly sorted") > 0
